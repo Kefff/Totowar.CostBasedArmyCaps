@@ -39,4 +39,20 @@ if mct then
     mapRevealedOption:set_text("totowar_mct_option_caption_mapRevealed")
     mapRevealedOption:set_tooltip_text("totowar_mct_option_tooltip_mapRevealed")
     debugAndLogsSection:assign_option(mapRevealedOption)
+
+    -- Logs section
+    local logsSection = mctMod:add_new_section(
+        "totowar_section_logs",
+        "totowar_mct_section_title_logs")
+    totoWarModPage:assign_section_to_page(logsSection)
+
+    local logFilesCountOption = mctMod:add_new_option(
+        TotoWar__Constant.optionName_logFilesCount,
+        "slider")
+    logFilesCountOption:slider_set_min_max(1, TotoWar__Constant.optionMaximumValue_logFilesCount)
+    logFilesCountOption:slider_set_step_size(1)
+    logFilesCountOption:set_default_value(TotoWar__Constant.optionDefaultValue_logFilesCount)
+    logFilesCountOption:set_text("totowar_mct_option_caption_logFilesCount")
+    logFilesCountOption:set_tooltip_text("totowar_mct_option_tooltip_logFilesCount")
+    logsSection:assign_option(logFilesCountOption)
 end

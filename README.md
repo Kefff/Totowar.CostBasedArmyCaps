@@ -29,7 +29,7 @@ This also applies to spawned armies, such as the Lizardmen full dinosaur rite ar
 ## Restrictions applied to AI armies
 By default, AI armies have the same `Army Supplies` budget as the player.  
 The mod has no impact on an AI army as long as its `Army Supplies` budget is not exceeded.  
-When this happens, the following occurs:
+The budget is checked when an AI army is created, recruits units, or ends its turn. When it is exceeded, the following occurs:
 
 A target army size (between `13` and `20`) and a maximum amount of each unit category are randomly generated for the army:
 - Maximum amount of cavalry and monsters (up to `50%` by default)
@@ -47,9 +47,15 @@ Some armies will tend to include more war machines than others, some will tend t
 
 However, keep in mind that **the mod does not influence which units the AI decides to recruit**.  
 It only removes heroes and units in an attempt to match the `Army Supplies` budget, target army size, and to ensure units of different types stay under their maximum amount.  
-When several units or heroes could be removed with the same result, **the units with the least experience and the heroes with the lowest rank are removed first**, so that AI armies keep their veterans.
+When several units or heroes could be removed with the same result, **the units with the least experience and the heroes with the lowest rank are removed first**, so that AI armies keep their veterans.  
+The AI faction is reimbursed for the cost of the disbanded units.
 
 The mod only lowers the priority the AI gives to recruiting units in its main army once it has `13` units (instead of `17` in the base game), so that the AI does not spend too much on armies whose units would then be disbanded.
+
+### Armies created by scripts (invasions, endgame crises...)
+Some AI armies are spawned fully formed by the game's scripts, such as invasions or endgame crises.  
+These armies are meant to be a threat, so they do not get a random target composition: **their original composition is kept as their target**.  
+When their `Army Supplies` budget is exceeded, as few units as possible are removed to fit them into their budget. Afterward, they can only recruit again the kind of units they lose.
 
 ## Impact on sieges and quest battles
 Since army compositions are weaker than usual due to the mod restrictions, **sieges and quest battles are much more difficult**.  
@@ -70,12 +76,25 @@ Otherwise, you can disable restrictions in the mod's options (see the next secti
 If you have installed Groove Wizard's [Mod Configuration Tool](https://steamcommunity.com/sharedfiles/filedetails/?id=2927955021), you can access options for customizing the mod's behavior in the game by clicking on the `cog` icon in the top left corner of the screen.  
 You can choose to disable restrictions for the player or the AI, change the `Army Supplies` base budget, change the amount of `Army Supplies` gained per level, and adjust AI army target composition maximum percentages.
 
+Global options shared by TotoWar mods are also available, mainly to help with bug reports:
+- `Debug mode` (disabled by default): stores detailed debug logs. **It heavily impacts game performance**, only enable it when needed.
+- `Reveal the whole map` (disabled by default): removes the fog of war from the whole campaign map to see every army and settlement. **It heavily impacts game performance**, only enable it when needed.
+- `Number of log files` (`10` by default): number of log files kept (see the next section).
+
+## Logs and bug reports
+Logs are stored in the `totowar_logs.txt` file in your game folder.  
+The logs of previous games are kept in the `totowar_logs_1.txt` (most recent), `totowar_logs_2.txt`... files. They are rotated each time a campaign is started or loaded, and the oldest one is deleted when the configured number of log files is reached.  
+A change of the number of log files is applied the next time a campaign is loaded. Set it to `1` to only keep the logs of the current game.
+
+If you encounter a bug, enable the `Debug mode` option, reproduce the problem, and attach the log file to your report.
+
 ## Multiplayer compatibility
 **The mod is very likely not compatible with a multiplayer campaign**.  
 It has not been developed with multiplayer in mind, nor has it been tested in a multiplayer campaign.
 
 ## Compatibility with other mods
-The mod should be compatible with mods that add units, provided the added units have a skirmish battle price.
+The mod should be compatible with mods that add units, provided the added units have a skirmish battle price.  
+Units without a valid price are not counted in `Army Supplies`, and a warning is written in the log file.
 
 However, the mod will **conflict with mods that impose caps**, such as DrunkFlamingo's [Tabletop Caps](https://steamcommunity.com/sharedfiles/filedetails/?id=2789896406) or Wolfy's [Cost-based Army Caps](https://steamcommunity.com/sharedfiles/filedetails/?id=2843367951) (and their derivatives).  
 

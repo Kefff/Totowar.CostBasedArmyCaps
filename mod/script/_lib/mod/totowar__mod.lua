@@ -66,6 +66,10 @@ TotoWar__Mod = {
         ---@type string
         logFileName = "totowar_logs.txt",
 
+        ---Number of log files kept: the current one and the previous ones.
+        ---@type integer
+        logFilesCount = TotoWar__Constant.optionDefaultValue_logFilesCount,
+
         ---Indicates whether the fog of war is removed from the whole campaign map.
         mapRevealed = TotoWar__Constant.optionDefaultValue_mapRevealed
     },
@@ -97,8 +101,41 @@ function TotoWar__Mod:initialize()
     logger:logDebug("TotoWar__Mod:initialize(): COMPLETED")
 end
 
----Empties the log file.
+---Gets the name of a log file of a previous game, `totowar_logs_1.txt` being the most recent one.
+---@param index integer Index of the previous game.
+---@return string
+function TotoWar__Mod:getPreviousLogFileName(index)
+    local fileName = string.gsub(self.options.logFileName, "(%.%w+)$", "_" .. index .. "%1")
+
+    return fileName
+end
+
+---Rotates the log files to keep the logs of the previous games, then empties the log file.
+---The number of log files is read from the Mod Configuration Tool before the other options,
+---which are only loaded after the rotation to log their loading in the new log file.
 function TotoWar__Mod:initializeLogFile()
+    local mct = TotoWar__Gameplay:getMct()
+
+    if mct ~= nil then
+        self.options.logFilesCount = mct
+            :get_mod_by_key(TotoWar__Constant.modName)
+            :get_option_by_key(TotoWar__Constant.optionName_logFilesCount)
+            :get_finalized_setting()
+    end
+
+    -- Removing the oldest log file and the ones exceeding a lowered number of log files
+    for index = math.max(self.options.logFilesCount - 1, 1), TotoWar__Constant.optionMaximumValue_logFilesCount, 1 do
+        os.remove(self:getPreviousLogFileName(index))
+    end
+
+    for index = self.options.logFilesCount - 2, 1, -1 do
+        os.rename(self:getPreviousLogFileName(index), self:getPreviousLogFileName(index + 1))
+    end
+
+    if self.options.logFilesCount > 1 then
+        os.rename(self.options.logFileName, self:getPreviousLogFileName(1))
+    end
+
     local file = io.open(self.options.logFileName, "w")
 
     if file ~= nil then
@@ -139,8 +176,9 @@ function TotoWar__Mod:loadMctOptions()
     self:updateMapShroud()
 
     logger:logInfo(
-        "TotoWar options loaded from the Mod Configuration Tool (Debug logs: %s | Map revealed: %s)",
+        "TotoWar options loaded from the Mod Configuration Tool (Debug logs: %s | Log files: %s | Map revealed: %s)",
         self.options.debugEnabled,
+        self.options.logFilesCount,
         self.options.mapRevealed)
 
     logger:logDebug("TotoWar__Mod:loadMctOptions(): COMPLETED")
